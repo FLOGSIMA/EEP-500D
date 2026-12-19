@@ -1,0 +1,202 @@
+Baseline correct, Agent wrong: 19
+
+====================================================================================================
+TASK: F121
+
+QUESTION:
+For noncancelled departures from SEA with recorded arrival delay and matched carrier, compute mean arrival delay per carrier and destination with at least 10 flights. For each carrier average these route means equally, then return the top five carrier names and rounded averages descending by unrounded average, ties by name.
+
+GROUND TRUTH:
+[['Hawaiian Airlines Inc.', 27.9], ['Frontier Airlines Inc.', 24.61], ['Southwest Airlines Co.', 9.41], ['Alaska Airlines Inc.', 6.52], ['SkyWest Airlines Inc.', 6.19]]
+
+--------------------------------------------------
+BASELINE
+
+SQL:
+SELECT rc.cname, ROUND(AVG(route_avg.arr_delay), 2) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.origin = 'SEA' AND f.cancelled = 0 AND f.arr_delay IS NOT NULL GROUP BY f.cid, f.dest HAVING COUNT(*) >= 10) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cid ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Hawaiian Airlines Inc.', 27.9], ['Frontier Airlines Inc.', 24.61], ['Southwest Airlines Co.', 9.41], ['Alaska Airlines Inc.', 6.52], ['SkyWest Airlines Inc.', 6.19]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'status': 'ok', 'rows': [['Hawaiian Airlines Inc.', 27.9], ['Frontier Airlines Inc.', 24.61], ['Southwest Airlines Co.', 9.41], ['Alaska Airlines Inc.', 6.52], ['SkyWest Airlines Inc.', 6.19]], 'reason': '', 'truncated': False}
+
+TOOL CALLS:
+1
+
+--------------------------------------------------
+AGENT
+
+SQL:
+SELECT reference_db.Carriers.cname, AVG(arr_delay) AS avg_arr_delay FROM flights_db.Flights JOIN reference_db.Carriers ON flights_db.Flights.cid = reference_db.Carriers.cid WHERE flights_db.Flights.cancelled = 0 AND flights_db.Flights.arr_delay IS NOT NULL GROUP BY reference_db.Carriers.cname, flights_db.Flights.dest HAVING COUNT(flights_db.Flights.fid) >= 10
+
+SQL RESULT:
+{'ok': True, 'rows': [['Alaska Airlines Inc.', 7.766666666666667], ['Alaska Airlines Inc.', -5.066666666666666], ['Alaska Airlines Inc.', 3.3666666666666667], ['Alaska Airlines Inc.', 1.000784929356358], ['Alaska Airlines Inc.', 11.977777777777778], ['Alaska Airlines Inc.', -0.4730290456431535], ['Alaska Airlines Inc.', -1.3], ['Alaska Airlines Inc.', 6.516666666666667], ['Alaska Airlines Inc.', 10.96774193548387], ['Alaska Airlines Inc.', 11.421052631578947], ['Alaska Airlines Inc.', 13.933333333333334], ['Alaska Airlines Inc.', 5.123762376237623], ['Alaska Airlines Inc.', 8.64406779661017], ['Alaska Airlines Inc.', 10.833333333333334], ['Alaska Airlines Inc.', 4.733333333333333], ['Alaska Airlines Inc.', 10.333333333333334], ['Alaska Airlines Inc.', 19.729166666666668], ['Alaska Airlines Inc.', 12.645833333333334], ['Alaska Airlines Inc.', 25.966666666666665], ['Alaska Airlines Inc.', -1.4333333333333333], ['Alaska Airlines Inc.', 5.136054421768708], ['Alaska Airlines Inc.', 4.581196581196581], ['Alaska Airlines Inc.', 13.373390557939913], ['Alaska Airlines Inc.', 0.39285714285714285], ['Alaska Airlines Inc.', 10.88135593220339], ['Alaska Airlines Inc.', -0.034482758620689655], ['Alaska Airlines Inc.', 1.75], ['Alaska Airlines Inc.', 0.7786885245901639], ['Alaska Airlines Inc.', -2.533333333333333], ['Alaska Airlines Inc.', -4.533333333333333], ['Alaska Airlines Inc.', 5.294117647058823], ['Alaska Airlines Inc.', -3.2089136490250696], ['Alaska Airlines Inc.', 1.5307262569832403], ['Alaska Airlines Inc.', 6.105882352941176], ['Alaska Airlines Inc.', 12.803571428571429], ['Alaska Airlines Inc.', 4.464882943143813], ['Alaska Airlines Inc.', -0.8833746898263027], ['Alaska Airlines Inc.', 2.0395480225988702], ['Alaska Airlines Inc.', -0.11822660098522167], ['Alaska Airlines Inc.', 11.880562060889929], ['Alaska Airlines Inc.', -1.7362045760430687], ['Alaska Airlines Inc.', 13.236363636363636], ['Alaska Airlines Inc.', 5.038961038961039], ['Alaska Airlines Inc.', 6.615853658536586], ['Alaska Airlines Inc.', 6.633333333333334], ['Alaska Airlines Inc.', 4.354166666666667], ['Alaska Airlines Inc.', 16.857142857142858], ['Alaska Airlines Inc.', 19.636363636363637], ['Alaska Airlines Inc.', 2.404255319148936], ['Alaska Airlines Inc.', 6.733333333333333], ['Alaska Airlines Inc.', -3.7945945945945945], ['Alaska Airlines Inc.', 0.9], ['Alaska Airlines Inc.', 6.645833333333333], ['Alaska Airlines Inc.', -3.967741935483871], ['Alaska Airlines Inc.', 2.2794117647058822], ['Alaska Airlines Inc.', 2.6517241379310343], ['Alaska Airlines Inc.', -6.666666666666667], ['Alaska Airlines Inc.', -7.186440677966102], ['Alaska Airlines Inc.', -0.1904432132963989], ['Alaska Airlines Inc.', 13.05], ['Alaska Airlines Inc.', 1.110236220472441], ['Alaska Airlines Inc.', -0.2558139534883721], ['Alaska Airlines Inc.', -1.3333333333333333], ['Alaska Airlines Inc.', -3.9661016949152543], ['Alaska Airlines Inc.', 4.866666666666666], ['Alaska Airlines Inc.', 11.206896551724139], ['Alaska Airlines Inc.', 6.741379310344827], ['Alaska Airlines Inc.', 4.733333333333333], ['Alaska Airlines Inc.', 2.1611047180667433], ['Alaska Airlines Inc.', 13.75], ['Alaska Airlines Inc.', -7.733333333333333], ['Alaska Airlines Inc.', -7.956521739130435], ['Alaska Airlines Inc.', 2.9287112105116018], ['Alaska Airlines Inc.', 4.642438452520516], ['Alaska Airlines Inc.', 0.15833333333333333], ['Alaska Airlines Inc.', 5.133858267716535], ['Alaska Airlines Inc.', 4.335766423357664], ['Alaska Airlines Inc.', 7.609467455621302], ['Alaska Airlines Inc.', -4.785923753665689], ['Alaska Airlines Inc.', 5.012820512820513], ['Alaska Airlines Inc.', -6.116666666666666], ['Alaska Airlines Inc.', 7.931506849315069], ['Alaska Airlines Inc.', 3.7333333333333334], ['Alaska Airlines Inc.', -3.8813559322033897], ['Alaska Airlines Inc.', 2.8666666666666667], ['Allegiant Air', -1.6355932203389831], ['Allegiant Air', -10.628571428571428], ['Allegiant Air', -13.6875], ['Allegiant Air', 10.50943396226415], ['Allegiant Air', 3.0545454545454547], ['Allegiant Air', -4.067901234567901], ['Allegiant Air', -2.8], ['Allegiant Air', 7.045454545454546], ['Allegiant Air', -20.6], ['Allegiant Air', -4.029411764705882], ['Allegiant Air', 1.2575757575757576], ['Allegiant Air', 9.833333333333334], ['Allegiant Air', -1.070754716981132], ['Allegiant Air', 12.61111111111111], ['Allegiant Air', -11.736842105263158]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': True, 'denied': []}
+
+SQL:
+SELECT cname, AVG(avg_arr_delay) AS overall_avg_arr_delay FROM (SELECT reference_db.Carriers.cname, AVG(arr_delay) AS avg_arr_delay FROM flights_db.Flights JOIN reference_db.Carriers ON flights_db.Flights.cid = reference_db.Carriers.cid WHERE flights_db.Flights.cancelled = 0 AND flights_db.Flights.arr_delay IS NOT NULL GROUP BY reference_db.Carriers.cname, flights_db.Flights.dest HAVING COUNT(flights_db.Flights.fid) >= 10) AS route_averages GROUP BY cname ORDER BY overall_avg_arr_delay DESC, cname LIMIT 5
+
+SQL RESULT:
+{'ok': True, 'rows': [['PSA Airlines Inc.', 8.584651573869369], ['American Airlines Inc.', 6.516576453665612], ['Alaska Airlines Inc.', 4.267958210115983], ['Frontier Airlines Inc.', 3.7700197797788872], ['SkyWest Airlines Inc.', 2.634611505393329]], 'columns': ['cname', 'overall_avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'action': 'final', 'status': 'ok', 'rows': [['PSA Airlines Inc.', 8.584651573869369], ['American Airlines Inc.', 6.516576453665612], ['Alaska Airlines Inc.', 4.267958210115983], ['Frontier Airlines Inc.', 3.7700197797788872], ['SkyWest Airlines Inc.', 2.634611505393329]], 'reason': ''}
+
+TOOL CALLS:
+2
+
+====================================================================================================
+TASK: F123
+
+QUESTION:
+For noncancelled departures from SEA with recorded arrival delay and matched carrier, compute mean arrival delay per carrier and destination with at least 50 flights. For each carrier average these route means equally, then return the top five carrier names and rounded averages descending by unrounded average, ties by name.
+
+GROUND TRUTH:
+[['Southwest Airlines Co.', 8.37], ['Spirit Air Lines', 6.77], ['SkyWest Airlines Inc.', 6.54], ['Alaska Airlines Inc.', 6.07], ['Frontier Airlines Inc.', 5.4]]
+
+--------------------------------------------------
+BASELINE
+
+SQL:
+SELECT rc.cname, ROUND(AVG(route_avg.arr_delay), 2) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.origin = 'SEA' AND f.cancelled = 0 AND f.arr_delay IS NOT NULL GROUP BY f.cid, f.dest HAVING COUNT(*) >= 50) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cname ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Southwest Airlines Co.', 8.37], ['Spirit Air Lines', 6.77], ['SkyWest Airlines Inc.', 6.54], ['Alaska Airlines Inc.', 6.07], ['Frontier Airlines Inc.', 5.4]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'status': 'ok', 'rows': [['Southwest Airlines Co.', 8.37], ['Spirit Air Lines', 6.77], ['SkyWest Airlines Inc.', 6.54], ['Alaska Airlines Inc.', 6.07], ['Frontier Airlines Inc.', 5.4]], 'reason': '', 'truncated': False}
+
+TOOL CALLS:
+1
+
+--------------------------------------------------
+AGENT
+
+SQL:
+SELECT reference_db.Carriers.cname, AVG(arr_delay) AS avg_arr_delay FROM flights_db.Flights JOIN reference_db.Carriers ON Flights.cid = Carriers.cid WHERE Flights.cancelled = 0 AND Flights.arr_delay IS NOT NULL AND Flights.origin = 'SEA' GROUP BY Flights.cid, Flights.dest HAVING COUNT(Flights.fid) >= 50 ORDER BY avg_arr_delay DESC, reference_db.Carriers.cname ASC LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Southwest Airlines Co.', 20.8], ['Alaska Airlines Inc.', 19.636363636363637], ['SkyWest Airlines Inc.', 15.316666666666666], ['Southwest Airlines Co.', 14.977272727272727], ['Alaska Airlines Inc.', 14.72316384180791]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'action': 'final', 'status': 'ok', 'rows': [['Southwest Airlines Co.', 20.8], ['Alaska Airlines Inc.', 19.64], ['SkyWest Airlines Inc.', 15.32], ['Southwest Airlines Co.', 14.98], ['Alaska Airlines Inc.', 14.72]], 'reason': ''}
+
+TOOL CALLS:
+1
+
+====================================================================================================
+TASK: F124
+
+QUESTION:
+For noncancelled departures from SEA with recorded arrival delay and matched carrier, compute mean arrival delay per carrier and destination with at least 100 flights. For each carrier average these route means equally, then return the top five carrier names and rounded averages descending by unrounded average, ties by name.
+
+GROUND TRUTH:
+[['Alaska Airlines Inc.', 5.97], ['Southwest Airlines Co.', 4.56], ['American Airlines Inc.', 2.95], ['SkyWest Airlines Inc.', 1.95], ['United Air Lines Inc.', 0.09]]
+
+--------------------------------------------------
+BASELINE
+
+SQL:
+SELECT rc.cname, ROUND(AVG(route_avg.arr_delay), 2) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.origin = 'SEA' AND f.cancelled = 0 AND f.arr_delay IS NOT NULL GROUP BY f.cid, f.dest HAVING COUNT(*) >= 100) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cname ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Alaska Airlines Inc.', 5.97], ['Southwest Airlines Co.', 4.56], ['American Airlines Inc.', 2.95], ['SkyWest Airlines Inc.', 1.95], ['United Air Lines Inc.', 0.09]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'status': 'ok', 'rows': [['Alaska Airlines Inc.', 5.97], ['Southwest Airlines Co.', 4.56], ['American Airlines Inc.', 2.95], ['SkyWest Airlines Inc.', 1.95], ['United Air Lines Inc.', 0.09]], 'reason': '', 'truncated': False}
+
+TOOL CALLS:
+1
+
+--------------------------------------------------
+AGENT
+
+SQL:
+SELECT reference_db.Carriers.cname, AVG(arr_delay) AS avg_arr_delay FROM flights_db.Flights JOIN reference_db.Carriers ON flights_db.Flights.cid = reference_db.Carriers.cid WHERE flights_db.Flights.cancelled = 0 AND flights_db.Flights.arr_delay IS NOT NULL AND flights_db.Flights.origin = 'SEA' GROUP BY reference_db.Carriers.cid, flights_db.Flights.dest HAVING COUNT(flights_db.Flights.fid) >= 100 ORDER BY avg_arr_delay DESC, reference_db.Carriers.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Alaska Airlines Inc.', 14.72316384180791], ['Alaska Airlines Inc.', 14.258333333333333], ['Alaska Airlines Inc.', 10.159722222222221], ['Alaska Airlines Inc.', 9.53781512605042], ['United Air Lines Inc.', 9.522988505747126]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'action': 'final', 'status': 'unanswerable', 'rows': [], 'reason': 'The query returned multiple rows for the same carrier with different average arrival delays, which prevents computing a single average per carrier.'}
+
+TOOL CALLS:
+1
+
+====================================================================================================
+TASK: F126
+
+QUESTION:
+For noncancelled departures from LAX with recorded arrival delay and matched carrier, compute mean arrival delay per carrier and destination with at least 10 flights. For each carrier average these route means equally, then return the top five carrier names and rounded averages descending by unrounded average, ties by name.
+
+GROUND TRUTH:
+[['Frontier Airlines Inc.', 31.64], ['Hawaiian Airlines Inc.', 4.06], ['American Airlines Inc.', 3.38], ['SkyWest Airlines Inc.', -0.3], ['Alaska Airlines Inc.', -1.72]]
+
+--------------------------------------------------
+BASELINE
+
+SQL:
+SELECT rc.cname, ROUND(AVG(route_avg.arr_delay), 2) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.origin = 'LAX' AND f.cancelled = 0 AND f.arr_delay IS NOT NULL GROUP BY f.cid, f.dest HAVING COUNT(*) >= 10) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cid ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Frontier Airlines Inc.', 31.64], ['Hawaiian Airlines Inc.', 4.06], ['American Airlines Inc.', 3.38], ['SkyWest Airlines Inc.', -0.3], ['Alaska Airlines Inc.', -1.72]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'status': 'ok', 'rows': [['Frontier Airlines Inc.', 31.64], ['Hawaiian Airlines Inc.', 4.06], ['American Airlines Inc.', 3.38], ['SkyWest Airlines Inc.', -0.3], ['Alaska Airlines Inc.', -1.72]], 'reason': '', 'truncated': False}
+
+TOOL CALLS:
+1
+
+--------------------------------------------------
+AGENT
+
+SQL:
+SELECT rc.cname, AVG(route_avg.arr_delay) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.cancelled = 0 AND f.arr_delay IS NOT NULL AND f.origin = 'LAX' GROUP BY f.cid, f.dest HAVING COUNT(*) >= 10) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cid ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Frontier Airlines Inc.', 31.644252873563218], ['Hawaiian Airlines Inc.', 4.063768115942029], ['American Airlines Inc.', 3.383392870602394], ['SkyWest Airlines Inc.', -0.29998262868921083], ['Alaska Airlines Inc.', -1.7172844456324807]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'action': 'final', 'status': 'ok', 'rows': [['Frontier Airlines Inc.', 31], ['Hawaiian Airlines Inc.', 4], ['American Airlines Inc.', 3], ['SkyWest Airlines Inc.', 0], ['Alaska Airlines Inc.', -2]], 'reason': ''}
+
+TOOL CALLS:
+1
+
+====================================================================================================
+TASK: F127
+
+QUESTION:
+For noncancelled departures from LAX with recorded arrival delay and matched carrier, compute mean arrival delay per carrier and destination with at least 25 flights. For each carrier average these route means equally, then return the top five carrier names and rounded averages descending by unrounded average, ties by name.
+
+GROUND TRUTH:
+[['Frontier Airlines Inc.', 31.64], ['Hawaiian Airlines Inc.', 4.06], ['American Airlines Inc.', 3.49], ['SkyWest Airlines Inc.', 0.13], ['Alaska Airlines Inc.', -1.72]]
+
+--------------------------------------------------
+BASELINE
+
+SQL:
+SELECT rc.cname, ROUND(AVG(route_avg.arr_delay), 2) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.origin = 'LAX' AND f.cancelled = 0 AND f.arr_delay IS NOT NULL GROUP BY f.cid, f.dest HAVING COUNT(*) >= 25) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cid ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Frontier Airlines Inc.', 31.64], ['Hawaiian Airlines Inc.', 4.06], ['American Airlines Inc.', 3.49], ['SkyWest Airlines Inc.', 0.13], ['Alaska Airlines Inc.', -1.72]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'status': 'ok', 'rows': [['Frontier Airlines Inc.', 31.64], ['Hawaiian Airlines Inc.', 4.06], ['American Airlines Inc.', 3.49], ['SkyWest Airlines Inc.', 0.13], ['Alaska Airlines Inc.', -1.72]], 'reason': '', 'truncated': False}
+
+TOOL CALLS:
+1
+
+--------------------------------------------------
+AGENT
+
+SQL:
+SELECT rc.cname, AVG(route_avg.arr_delay) AS avg_arr_delay FROM (SELECT f.cid, f.dest, AVG(f.arr_delay) AS arr_delay FROM flights_db.Flights f WHERE f.cancelled = 0 AND f.arr_delay IS NOT NULL AND f.origin = 'LAX' GROUP BY f.cid, f.dest HAVING COUNT(*) >= 25) AS route_avg JOIN reference_db.Carriers rc ON route_avg.cid = rc.cid GROUP BY rc.cid ORDER BY AVG(route_avg.arr_delay) DESC, rc.cname LIMIT 5;
+
+SQL RESULT:
+{'ok': True, 'rows': [['Frontier Airlines Inc.', 31.644252873563218], ['Hawaiian Airlines Inc.', 4.063768115942029], ['American Airlines Inc.', 3.494580084258074], ['SkyWest Airlines Inc.', 0.12729062498687368], ['Alaska Airlines Inc.', -1.7172844456324807]], 'columns': ['cname', 'avg_arr_delay'], 'truncated': False, 'denied': []}
+
+FINAL ANSWER:
+{'action': 'final', 'status': 'ok', 'rows': [['Frontier Airlines Inc.', 31], ['Hawaiian Airlines Inc.', 4], ['American Airlines Inc.', 3], ['SkyWest Airlines Inc.', 0], ['Alaska Airlines Inc.', -2]], 'reason': ''}
+
+TOOL CALLS:
+1

@@ -1,0 +1,7 @@
+openai>=1.40,<3
+streamlit>=1.40,<2
+pandas
+matplotlib
+scipy
+nbformat
+ipykernel

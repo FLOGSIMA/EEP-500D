@@ -1,0 +1,17 @@
+.env
+.env.*
+.streamlit/secrets.toml
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+*.db
+!/flights.db
+!/reference.db
+*.db-wal
+*.db-shm
+*.db-journal
+final_results/
+ground_truth.jsonl
+validation_report.json
